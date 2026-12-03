@@ -1,199 +1,210 @@
-# Experiment 5: Subqueries and Views
+# Experiment 4: Aggregate Functions, Group By and Having Clause
 
 ## AIM
-To study and implement subqueries and views.
+To study and implement aggregate functions, GROUP BY, and HAVING clause with suitable examples.
 
 ## THEORY
 
-### Subqueries
-A subquery is a query inside another SQL query and is embedded in:
-- WHERE clause
-- HAVING clause
-- FROM clause
+### Aggregate Functions
+These perform calculations on a set of values and return a single value.
 
-**Types:**
-- **Single-row subquery**:
-  Sub queries can also return more than one value. Such results should be made use along with the operators in and any.
-- **Multiple-row subquery**:
-  Here more than one subquery is used. These multiple sub queries are combined by means of ‘and’ & ‘or’ keywords.
-- **Correlated subquery**:
-  A subquery is evaluated once for the entire parent statement whereas a correlated Sub query is evaluated once per row processed by the parent statement.
+- **MIN()** – Smallest value  
+- **MAX()** – Largest value  
+- **COUNT()** – Number of rows  
+- **SUM()** – Total of values  
+- **AVG()** – Average of values
 
-**Example:**
+**Syntax:**
 ```sql
-SELECT * FROM employees
-WHERE salary > (SELECT AVG(salary) FROM employees);
+SELECT AGG_FUNC(column_name) FROM table_name WHERE condition;
 ```
-### Views
-A view is a virtual table based on the result of an SQL SELECT query.
-**Create View:**
+### GROUP BY
+Groups records with the same values in specified columns.
+**Syntax:**
 ```sql
-CREATE VIEW view_name AS
-SELECT column1, column2 FROM table_name WHERE condition;
+SELECT column_name, AGG_FUNC(column_name)
+FROM table_name
+GROUP BY column_name;
 ```
-**Drop View:**
+### HAVING
+Filters the grouped records based on aggregate conditions.
+**Syntax:**
 ```sql
-DROP VIEW view_name;
+SELECT column_name, AGG_FUNC(column_name)
+FROM table_name
+GROUP BY column_name
+HAVING condition;
 ```
 
 **Question 1**
 --
-<img width="1096" height="607" alt="image" src="https://github.com/user-attachments/assets/17755e42-9a31-4fd9-8784-ec42653d4e30" />
+<img width="865" height="462" alt="image" src="https://github.com/user-attachments/assets/8a13f346-5b73-4682-b1a2-32ca4df3b8c8" />
 
 
 ```sql
-SELECT * FROM Employee
-where age< ( SELECT AVG(AGE) FROM Employee WHERE income>1000000);
+select name,max(income)
+from employee
+where city='California';
+
 ```
 
 **Output:**
 
-<img width="1140" height="369" alt="image" src="https://github.com/user-attachments/assets/f6cb1326-7094-4f9f-882a-b6d5dbba3263" />
+<img width="686" height="286" alt="image" src="https://github.com/user-attachments/assets/e3e5d8d5-68b4-4359-9e4c-47e45e470f4a" />
 
 
 **Question 2**
 ---
-<img width="1076" height="676" alt="image" src="https://github.com/user-attachments/assets/efc5d1fa-3d11-4d3e-b775-a160c064ff4a" />
+<img width="986" height="487" alt="image" src="https://github.com/user-attachments/assets/97c29052-82ad-45d6-9c52-2451b8246199" />
 
 
 ```sql
-SELECT commission
-from salesman
-where salesman_id IN (SELECT salesman_id
+select count(*) AS COUNT
 from customer
-where city='Paris');
-
+where city<>'Noida';
 ```
 
 **Output:**
 
-<img width="543" height="312" alt="image" src="https://github.com/user-attachments/assets/004e6334-9d71-419e-818d-e0bccce1ad55" />
+<img width="586" height="302" alt="image" src="https://github.com/user-attachments/assets/506b0d36-c1e7-4a33-b66b-00774126faf2" />
 
 
 **Question 3**
 ---
-<img width="1020" height="539" alt="image" src="https://github.com/user-attachments/assets/98c48222-aa20-4718-a2d8-1cd215e947b9" />
+<img width="951" height="493" alt="image" src="https://github.com/user-attachments/assets/057295bd-defc-4d1f-9040-cce2c5c27e20" />
 
 
 ```sql
-SELECT * FROM customer
-where city<>(SELECT city FROM customer where id=(select max(id) from customer));
+select count(*) AS COUNT
+from customer
+where city='Noida';
 ```
 
 **Output:**
 
-<img width="1151" height="466" alt="image" src="https://github.com/user-attachments/assets/eb20b413-1341-4559-8e4f-858003db2c60" />
+<img width="490" height="291" alt="image" src="https://github.com/user-attachments/assets/09dd5387-9fd2-4141-bfbf-f9ce5a96b982" />
 
 
 **Question 4**
 ---
-<img width="961" height="658" alt="image" src="https://github.com/user-attachments/assets/fcd58a5a-a672-48bb-8732-1019357fe137" />
+<img width="1033" height="577" alt="image" src="https://github.com/user-attachments/assets/487cec96-573c-4c7e-952c-eb2ac833e81d" />
 
 
 ```sql
-select * from CUSTOMERS
-WHERE salary<2500;
+select Specialty ,
+       COUNT(*) AS TotalDocto
+from Doctors
+group by specialty;
 ```
 
 **Output:**
-
-<img width="1148" height="437" alt="image" src="https://github.com/user-attachments/assets/b0b901cd-50c2-40d9-976e-983206dab837" />
+<img width="902" height="649" alt="image" src="https://github.com/user-attachments/assets/da8e4cf9-d2c5-4e99-954c-134108b7e0d0" />
 
 
 **Question 5**
 ---
-<img width="976" height="493" alt="image" src="https://github.com/user-attachments/assets/962e827e-b097-4a77-a882-8596be98e422" />
+<img width="675" height="607" alt="image" src="https://github.com/user-attachments/assets/f02e60e1-1a27-4212-a58f-f360cefc4d1a" />
 
 
 ```sql
-select medication_id,medication_name,dosage
-from Medications
-where dosage=(select min(dosage) from Medications);
+-select PatientID,
+       COUNT(*) AS TotalAppointments
+FROM Appointments
+GROUP BY PatientID;
 ```
 
 **Output:**
 
-<img width="938" height="388" alt="image" src="https://github.com/user-attachments/assets/57e00b01-1b5d-415d-92aa-23d9c9dd7f03" />
+<img width="869" height="609" alt="image" src="https://github.com/user-attachments/assets/c2053056-dcab-4ead-ba16-b2e6c9e5a2de" />
 
 
 **Question 6**
 ---
-<img width="988" height="726" alt="image" src="https://github.com/user-attachments/assets/b6a18a6b-26de-42d8-a7cc-843dcf9975a2" />
+<img width="971" height="569" alt="image" src="https://github.com/user-attachments/assets/70246a8f-46e2-4290-b3ee-e47c2a47a0e7" />
 
 
 ```sql
-select * from customer
-where customer_id=(select salesman_id-2001
-from salesman
-where name='Mc Lyon');
+select Frequency,
+        Count(*) AS TotalPrescriptions
+from prescriptions
+group by Frequency;
 ```
 
 **Output:**
 
-<img width="1149" height="287" alt="image" src="https://github.com/user-attachments/assets/d448f69a-ce79-4929-93f8-7f7ea044b076" />
+<img width="957" height="514" alt="image" src="https://github.com/user-attachments/assets/528e2e75-5ebc-43f6-a84e-8ecc56fadd33" />
 
 
 **Question 7**
 ---
-<img width="1110" height="451" alt="image" src="https://github.com/user-attachments/assets/c96da5a6-97e1-409d-969f-c507fcbc59ed" />
+<img width="1159" height="473" alt="image" src="https://github.com/user-attachments/assets/6b078389-9131-46b8-8fb2-2cea4dbe5cbe" />
 
 
 ```sql
-select department_id,department_name
-from Departments
-where length(department_name)>(select AVG(LENGTH(department_name)) from Departments);
+select category_id,
+       AVG(Price)
+from products
+group by category_id
+having AVG(Price) BETWEEN 10 AND 15;
+
 ```
 
 **Output:**
-<img width="582" height="377" alt="image" src="https://github.com/user-attachments/assets/b57c6102-2e90-4c8b-94b2-a6edf63d0c78" />
+
+<img width="700" height="308" alt="image" src="https://github.com/user-attachments/assets/4fdc911c-0524-4a0f-a3f4-dcda95d1df86" />
 
 
 **Question 8**
 ---
-<img width="1071" height="640" alt="image" src="https://github.com/user-attachments/assets/becc1b5c-79bc-4c69-9a31-4676c869d481" />
+<img width="1142" height="592" alt="image" src="https://github.com/user-attachments/assets/5a522361-1617-4963-889b-7b561efed598" />
 
 
 ```sql
-select * from CUSTOMERS
-WHERE ADDRESS='Delhi' and AGE <30
-ORDER BY ID;
+select (age/5)*5 AS age_group,MAX(salary)
+FROM customer1
+group by age_group
+having max(salary)>8000;
 ```
 
 **Output:**
-<img width="1148" height="342" alt="image" src="https://github.com/user-attachments/assets/ca180eb6-2325-40df-8fea-540a24d1d017" />
 
+<img width="688" height="327" alt="image" src="https://github.com/user-attachments/assets/105e6b13-adcd-43f1-9f89-d35fcef7827b" />
 
 
 **Question 9**
 ---
-<img width="1033" height="741" alt="image" src="https://github.com/user-attachments/assets/154c7edb-80aa-40d8-b581-667c6e777fcb" />
+<img width="1181" height="533" alt="image" src="https://github.com/user-attachments/assets/2d3d053b-bb48-422e-9124-fd376f9acbea" />
 
 
 ```sql
-SELECT * FROM CUSTOMERS
-WHERE SALARY>1500;
+select age,MIN(income) AS Income
+from employee
+group by age
+having MIN(income)<1000000;
 ```
 
 **Output:**
 
-<img width="1150" height="590" alt="image" src="https://github.com/user-attachments/assets/edbb6401-bc77-475f-a091-009f4d0567ca" />
+<img width="697" height="406" alt="image" src="https://github.com/user-attachments/assets/72692f66-a10d-408e-a5d7-7b946388fd0e" />
 
 
 **Question 10**
 ---
-<img width="986" height="669" alt="image" src="https://github.com/user-attachments/assets/74eb3ab0-36e7-4e25-811b-5b4b4f8c42a9" />
+<img width="1160" height="501" alt="image" src="https://github.com/user-attachments/assets/6cc2664b-966a-469d-80c9-95efa9161fd7" />
 
 
 ```sql
-SELECT * FROM CUSTOMERS
-WHERE SALARY>4500;
+select jdate,MIN(workhour)
+from employee1
+group by jdate
+having MIN(workhour)<10;
 ```
 
 **Output:**
 
-<img width="1145" height="419" alt="image" src="https://github.com/user-attachments/assets/922ef875-007f-4dfc-bc5f-83ff503f7f00" />
+<img width="777" height="405" alt="image" src="https://github.com/user-attachments/assets/4a06599a-412f-441e-8b01-5d7f66b7f953" />
 
 
 
 ## RESULT
-Thus, the SQL queries to implement subqueries and views have been executed successfully.
+Thus, the SQL queries to implement aggregate functions, GROUP BY, and HAVING clause have been executed successfully.
